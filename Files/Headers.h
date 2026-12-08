@@ -87,11 +87,8 @@
 #import "Headers/ELMImageNode.h"
 #import <objc/runtime.h>
 #import "Headers/GPBMessage.h"
-
-@interface YTIGetMiniAppAdsResponse : GPBMessage
-@property (nonatomic, readonly) _Bool hasAdCommand;
-@property (nonatomic, readonly) _Bool hasDisplayAdViewModel;
-@end
+#import "Headers/YTWatchFloatingMiniplayerControlsBarView.h"
+#import "Headers/YTIGetMiniAppAdsResponse.h"
 
 #import "Headers/YTReelNonVideoContentModel.h"
 #import "Headers/GOODialogView.h"
@@ -240,6 +237,8 @@
 #import "Headers/YTISectionListMutationOperations.h"
 #import "Headers/YTTabTitlesView.h"
 #import "Headers/YTTabsView.h"
+#import "Headers/YTHomeTabPillView.h"
+#import "Headers/YTImageZoomNode.h"
 #import <AVFoundation/AVFoundation.h>
 #import <AVKit/AVKit.h>
 #import <CoreMedia/CoreMedia.h>
@@ -309,6 +308,12 @@
 #define HideSurveys @"YouModHideSurveys"
 #define HideRelatedVideos @"YouModHideRelatedVideos"
 #define DeArrowEnabled @"YouModDeArrowEnabled"
+#define AiSListBlockHome @"YouModAiSListBlockHome"
+#define AiSListBlockSearch @"YouModAiSListBlockSearch"
+#define AiSListWarnHome @"YouModAiSListWarnHome"
+#define AiSListWarnSearch @"YouModAiSListWarnSearch"
+#define AiSListReportMenu @"YouModAiSListReportMenu"
+#define AiSListUsername @"YouModAiSListUsername"
 // Player
 #define WifiQualityIndex @"YouModWifiQualityIndex"
 #define CellQualityIndex @"YouModCellQualityIndex"
@@ -471,6 +476,7 @@
 #define RemoveNotifyOption @"YouModRemoveNotifyOption"
 #define RemoveClearScreenOption @"YouModRemoveClearScreenOption"
 #define RemoveAddToLastQueueOption @"YouModRemoveAddToLastQueueOption"
+#define PlayQueueWithoutPremium @"YouModPlayQueueWithoutPremium"
 #define YouModVersion @"DEV"
 #define YouModCommit @"dev"
 // SponsorBlock
@@ -594,6 +600,9 @@ typedef NS_ENUM(NSUInteger, GestureSection) {
 @interface YMLibraryViewController : UIViewController <UICollectionViewDataSource, UICollectionViewDelegate, UISearchBarDelegate>
 @property (nonatomic, strong) UICollectionView *collectionView;
 @property (nonatomic, strong) UISearchBar *searchBar;
+@property (nonatomic, strong) NSLayoutConstraint *searchBarTrailingToButtonsConstraint;
+@property (nonatomic, strong) NSLayoutConstraint *searchBarTrailingExpandedConstraint;
+@property (nonatomic, assign) BOOL isSearchBarExpanded;
 @property (nonatomic, strong) YTQTMButton *sortButton;
 @property (nonatomic, strong) YTQTMButton *queueButton;
 @property (nonatomic, strong) YTQTMButton *settingsButton;
@@ -767,6 +776,7 @@ extern NSArray *YMDefaultTabOrder(void);
 extern void YouModShowPill(NSString *message, BOOL success);
 extern void YMToastPresent(UIView *parent, UIView *toast, BOOL persistent, NSArray<NSLayoutConstraint *> *constraints);
 extern void YMToastRelayout(UIView *parent);
+extern void YMToastNoteHeight(UIView *toast); // call from layoutSubviews: restacks when the toast's height changes
 extern void YouModCheckForUpdateManually(void);
 
 // SponsorBlock menu / voting / whitelist (SponsorBlockMenu.x)
@@ -893,6 +903,7 @@ extern void YMDownloadStart(YMFormat *video, NSArray<YMFormat *> *audioTracks, N
 extern void YMDownloadSetHandlers(void (^progress)(float fraction), void (^finish)(BOOL success, NSString *error));
 extern void YMDownloadSetQuietFailure(BOOL quiet);
 extern BOOL YMDownloadIsBusy(void);
+extern void YMDownloadCancel(void); // stops the running download; not reported as a failure
 extern NSString *YMDownloadRemainingString(void);
 
 extern void YMDownloadQueueAdd(NSString *videoID, NSString *title, NSString *channel, NSURL *thumbnailURL,
@@ -901,6 +912,8 @@ extern void YMDownloadQueueAdd(NSString *videoID, NSString *title, NSString *cha
 extern NSDictionary *YMDownloadQueuePreference(YMFormat *video, YMFormat *audio, BOOL audioOnly);
 extern NSUInteger YMDownloadQueueCount(void);
 extern void YMDownloadQueuePresent(UIViewController *presenter);
+extern NSUInteger YMPlayQueueCount(void);
+extern void YMPlayQueuePresent(UIViewController *presenter);
 
 extern NSString *YouModTitleForPlayer(YTPlayerViewController *player);
 extern NSString *YouModAuthorForPlayer(YTPlayerViewController *player);
